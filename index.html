@@ -90,6 +90,85 @@ function downloadAnswers(){if(!savedAnswers.length)return;const rows=[['Question
 function nextQuestion(){qi=(qi+1)%questions.length;renderQ();}
 function checkBirthdayName(){const field=document.getElementById('birthdayName');const feedback=document.getElementById('nameFeedback');const name=field.value.trim().toLowerCase();const allowed=['krystel','ittel'];const button=document.getElementById('unwrapButton');if(allowed.includes(name)){feedback.textContent='Name verified! Welcome, birthday girl. Your surprise is unlocked! 💗';feedback.style.color='#bd6685';button.hidden=false;popHearts(8);}else{feedback.textContent='Hmm, that name is not on the birthday guest list. 💕';feedback.style.color='#c56f8e';button.hidden=true;}}
 document.getElementById('birthdayName').addEventListener('keydown',e=>{if(e.key==='Enter')checkBirthdayName();});
+let opened=false;function openGift(){if(opened){popHearts();return}opened=true;document.getElementById('gift').textContent='💝';document.getElementById('giftResult').innerHTML='<h3>Surprise! Your birthday coupon book 🎟️</h3><p>Redeem for: one long cuddle and a long day sex. huh joke, long day date after ng paguwi mo dito sa pinas. ♡</p><p><strong>Bonus:</strong> I owe you flowersss </p>';popHearts(22);}
+function popHearts(n=12){for(let i=0;i<n;i++){let h=document.createElement('span');h.className='heart';h.textContent=['💗','💕','♡','✨','🌸'][Math.floor(Math.random()*5)];h.style.left=(Math.random()*95)+'vw';h.style.top=(65+Math.random()*25)+'vh';h.style.fontSize=(18+Math.random()*20)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1900);}}
+const backgroundMusic=document.getElementById('backgroundMusic');
+const soundButton=document.getElementById('soundBtn');
+async function toggleSound(){
+  if(backgroundMusic.paused){
+    try{
+      await backgroundMusic.play();
+      soundButton.textContent='♫ sound: on';
+      soundButton.removeAttribute('title');
+    }catch(error){
+      soundButton.textContent='♫ music unavailable';
+      soundButton.title='Could not play here-with-me.mp3. Check that the file is in the same folder as index.html.';
+      console.error('Could not play background music:',error);
+    }
+  }else{
+    backgroundMusic.pause();
+    soundButton.textContent='♫ sound: off';
+  }
+}
+renderQ();renderSavedAnswers();
+</script>
+</body></html>
+<section id="game" class="section"><div class="section-head"><div class="eyebrow">important birthday research</div><h2>How well do you know us? 💗</h2><p>A very serious quiz. (Not serious at all.)</p><p class="tiny">Your picks are saved in this browser only. Download the CSV and send it to Kent if you'd like to share them.</p></div><div class="card surprise"><div class="emoji">🐻‍❄️</div><h3 id="question">Who is the luckiest person in this relationship?</h3><div class="quiz-options" id="options"><button onclick="answer(0)">Me, obviously</button><button onclick="answer(1)">You, because you have me</button><button onclick="answer(2)">Both of us. Correct answer!</button></div><p id="quizResult" class="tiny">Choose wisely, birthday girl.</p><button class="pill" onclick="nextQuestion()">Next question ↗</button></div><p id="quizSaveStatus" class="tiny" aria-live="polite"></p><div id="savedAnswers" class="card" hidden></div><p style="text-align:center"><button class="pill" id="downloadAnswers" onclick="downloadAnswers()" hidden>Download answers (.csv)</button></p></section>
+<section id="surprise" class="section"><div class="section-head"><div class="eyebrow">a little something for you</div><h2>Open the mystery gift 🎁</h2><p>First, a tiny birthday security check. Only the birthday girl gets in! ♡</p></div><div class="surprise"><div class="card" style="max-width:480px;margin:0 auto 20px"><div class="emoji">🔐💗</div><h3>What's your name, birthday girl?</h3><p class="tiny"></p><input id="birthdayName" type="text" autocomplete="off" placeholder="Type your name here…" aria-label="Enter your name" style="width:100%;max-width:340px;padding:13px 16px;border:1px solid #efc6d4;border-radius:14px;background:#fff9fc;color:#704d5a;font:inherit;outline-color:#e78eaa"><p><button class="pill primary" onclick="checkBirthdayName()">Unlock my surprise ♡</button></p><p id="nameFeedback" class="tiny" aria-live="polite">A little secret check before the present…</p></div><div class="giftbox" id="gift">🎁</div><button class="pill primary" id="unwrapButton" onclick="openGift()" hidden>Unwrap your gift!</button><div class="surprise-result" id="giftResult">Your birthday surprise is waiting…</div><p style="margin-top:22px"><button class="pill" onclick="popHearts()">Send a shower of love 💕</button></p></div></section>
+<div class="footer">made with ♡ by Kent Pogi · 9 months of us · happy birthday, ittel!</div>
+</main>
+<audio id="backgroundMusic" src="./here-with-me.mp3" preload="none" loop></audio>
+<button class="music" id="soundBtn" onclick="toggleSound()">♫ sound: off</button>
+<script>
+const tabs=[...document.querySelectorAll('[data-tab]')];
+function go(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('show',s.id===id));tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
+tabs.forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+function reveal(card,msg){card.querySelector('p').textContent=msg;card.style.background='#fff0f5';}
+const questions=[
+{q:'Who is the luckiest person in this relationship?',o:['Me, obviously','You, because you have me','Both of us. Correct answer!'],a:2,good:'Correct! We both hit the jackpot. 💞'},
+{q:'How months weve been together?',o:['7','9','10'],a:2,good:'Exactly. Good 🍰'},
+{q:'What happens when you need a reminder that you are loved?',o:['One hug','A thousand hugs','Unlimited hugs, forever'],a:2,good:'Unlimited hugs have been approved. 🧸'}
+];let qi=0;
+const quizStorageKey='birthdayQuizAnswers';
+const quizSaveStatus=document.getElementById('quizSaveStatus');
+const savedAnswersElement=document.getElementById('savedAnswers');
+const downloadAnswersButton=document.getElementById('downloadAnswers');
+let savedAnswers=[];
+try{
+  const storedAnswers=localStorage.getItem(quizStorageKey);
+  if(storedAnswers){
+    const parsedAnswers=JSON.parse(storedAnswers);
+    if(Array.isArray(parsedAnswers)){
+      savedAnswers=parsedAnswers.filter(entry=>entry&&Number.isInteger(entry.questionIndex)&&typeof entry.question==='string'&&typeof entry.answer==='string'&&typeof entry.answeredAt==='string');
+    }else{
+      throw new TypeError('Saved quiz answers are not a list.');
+    }
+  }
+}catch(error){
+  quizSaveStatus.textContent='Could not load saved picks from this browser.';
+  console.error('Could not load saved quiz answers:',error);
+}
+function renderSavedAnswers(){
+  savedAnswersElement.replaceChildren();
+  downloadAnswersButton.hidden=savedAnswers.length===0;
+  savedAnswersElement.hidden=savedAnswers.length===0;
+  if(!savedAnswers.length)return;
+  const heading=document.createElement('h3');
+  heading.textContent='Your saved picks';
+  const list=document.createElement('ul');
+  savedAnswers.forEach(entry=>{
+    const item=document.createElement('li');
+    item.textContent=`${entry.question} — ${entry.answer}`;
+    list.appendChild(item);
+  });
+  savedAnswersElement.append(heading,list);
+}
+function renderQ(){let q=questions[qi];document.getElementById('question').textContent=q.q;document.getElementById('options').innerHTML=q.o.map((v,i)=>`<button onclick="answer(${i})">${v}</button>`).join('');document.getElementById('quizResult').textContent='Choose wisely, birthday girl.';}
+function answer(i){let q=questions[qi];if(!Number.isInteger(i)||i<0||i>=q.o.length)return;document.getElementById('quizResult').textContent=i===q.a?q.good:'Hmm… cute answer. Try again, birthday girl. 😉';const record={questionIndex:qi,question:q.q,answer:q.o[i],answeredAt:new Date().toISOString()};const existingIndex=savedAnswers.findIndex(entry=>entry.questionIndex===qi);if(existingIndex<0)savedAnswers.push(record);else savedAnswers[existingIndex]=record;try{localStorage.setItem(quizStorageKey,JSON.stringify(savedAnswers));quizSaveStatus.textContent='Your pick is saved on this device.';}catch(error){quizSaveStatus.textContent='Could not save your pick on this device. You can still download it before leaving this page.';console.error('Could not save quiz answers:',error);}renderSavedAnswers();if(i===q.a)popHearts(5);}
+function downloadAnswers(){if(!savedAnswers.length)return;const rows=[['Question','Answer','Answered at'],...savedAnswers.map(entry=>[entry.question,entry.answer,entry.answeredAt])];const csv=rows.map(row=>row.map(value=>`"${String(value).replace(/"/g,'""')}"`).join(',')).join('\r\n');const file=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download='birthday-quiz-answers.csv';link.click();URL.revokeObjectURL(url);}
+function nextQuestion(){qi=(qi+1)%questions.length;renderQ();}
+function checkBirthdayName(){const field=document.getElementById('birthdayName');const feedback=document.getElementById('nameFeedback');const name=field.value.trim().toLowerCase();const allowed=['krystel','ittel'];const button=document.getElementById('unwrapButton');if(allowed.includes(name)){feedback.textContent='Name verified! Welcome, birthday girl. Your surprise is unlocked! 💗';feedback.style.color='#bd6685';button.hidden=false;popHearts(8);}else{feedback.textContent='Hmm, that name is not on the birthday guest list. 💕';feedback.style.color='#c56f8e';button.hidden=true;}}
+document.getElementById('birthdayName').addEventListener('keydown',e=>{if(e.key==='Enter')checkBirthdayName();});
 let opened=false;function openGift(){if(opened){popHearts();return}opened=true;document.getElementById('gift').textContent='💝';document.getElementById('giftResult').innerHTML='<h3>Surprise! Your birthday coupon book 🎟️</h3><p>Redeem for: one long cuddle and a long day sex and a long day date after ng paguwi mo dito sa pinas hihi. ♡</p><p><strong>Bonus:</strong> I owe you flowersss </p>';popHearts(22);}
 function popHearts(n=12){for(let i=0;i<n;i++){let h=document.createElement('span');h.className='heart';h.textContent=['💗','💕','♡','✨','🌸'][Math.floor(Math.random()*5)];h.style.left=(Math.random()*95)+'vw';h.style.top=(65+Math.random()*25)+'vh';h.style.fontSize=(18+Math.random()*20)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1900);}}
 const backgroundMusic=document.getElementById('backgroundMusic');
