@@ -125,7 +125,7 @@ tabs.forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 function reveal(card,msg){card.querySelector('p').textContent=msg;card.style.background='#fff0f5';}
 const questions=[
 {q:'Who is the luckiest person in this relationship?',o:['Me, obviously','You, because you have me','Both of us. Correct answer!'],a:2,good:'Correct! We both hit the jackpot. 💞'},
-{q:'What should your birthday include?',o:['Cake','Hugs','All of the above, plus more cake'],a:2,good:'Exactly. Cake is a birthday essential. 🍰'},
+{q:'How many months are we now?',o:['7','9','10],a:2,good:'Exactly. Good'},
 {q:'What happens when you need a reminder that you are loved?',o:['One hug','A thousand hugs','Unlimited hugs, forever'],a:2,good:'Unlimited hugs have been approved. 🧸'}
 ];let qi=0;
 function renderQ(){let q=questions[qi];document.getElementById('question').textContent=q.q;document.getElementById('options').innerHTML=q.o.map((v,i)=>`<button onclick="answer(${i})">${v}</button>`).join('');document.getElementById('quizResult').textContent='Choose wisely, birthday girl.';}
